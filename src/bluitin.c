@@ -5,7 +5,7 @@ int builtin_pwd(void)
     char *cwd;
 
     cwd = getcwd(NULL, 0);
-    if (cwd)
+    if (!cwd)
     {
         perror("pwd");
         return (1);
@@ -83,7 +83,7 @@ int exec_builtin(t_cmd *cmd, char **envp)
         return (builtin_echo(get_argc(cmd->argv), cmd->argv));
     if (!ft_strcmp(cmd->argv[0], "env"))
         return (builtin_env(envp));
-    if (!ft_strcmp(cmd->argv[0], "export"))
-        return (built)
+    //if (!ft_strcmp(cmd->argv[0], "export"))
+    //    return (built)
     return (1);
 }

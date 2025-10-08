@@ -73,6 +73,9 @@ void exec_child(t_cmd *cmd, int prev_fd, int pipefd[2],
     }
     if (handle_redirections(cmd))
         exit(1);
+        
+    if (is_builtin(cmd->argv[0]))
+        exit(exec_builtin(cmd, envp));
 
     path = get_cmd_path(cmd->argv[0], envp);
     if (!path)
@@ -85,6 +88,7 @@ void exec_child(t_cmd *cmd, int prev_fd, int pipefd[2],
     free(path);
     exit(1);
 }
+
 
 int exec_parent(t_cmd *cmd, int prev_fd, int pipefd[2], int has_next)
 {
@@ -139,8 +143,6 @@ int exec_pipeline(t_cmd *cmd, char **envp)
             return (perror("fork"), 1);
         if (pid == 0)
         {
-            if (is_builtin(cmd->argv[0]))
-                exit(exec_builtin(cmd, envp));
             exec_child(cmd, prev_fd, pipefd, has_next, envp);
             exit(1);
         }

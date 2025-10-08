@@ -46,14 +46,20 @@ static void process_line(char *line, char **envp)
 int main(int argc, char **argv, char **envp)
 {
 	char *line;
+	char **my_env;
+
+	init_signals();
+	my_env = copy_env(envp);
 
 	(void)argc;
 	(void)argv;
 	while (1)
 	{
-		line = get_complete_command();
+		line = readline("MiniShell> ");
 		if (!line)
 			break;
+		if (has_unclosed_quotes(line))
+			continue ;
 		if (ft_strcmp(line, "exit") == 0)
 		{
 			free(line);
@@ -62,11 +68,10 @@ int main(int argc, char **argv, char **envp)
 		if (!is_empty_line(line))
 		{
 			add_history(line);
-			process_line(line, envp);
+			process_line(line, my_env);
 		}
 		free(line);
 	}
 	rl_clear_history();
 	return (0);
 }
-

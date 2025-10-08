@@ -1,17 +1,37 @@
-CC      = clang
-CFLAGS  = 
-NAME    = minishell
+NAME = minishell
 
-SRCS    = $(wildcard *.c)
-OBJS    = $(SRCS:.c=.o)
+SRC_DIR = src
+INC_DIR = includes
+OBJ_DIR = obj
 
-$(NAME): $(OBJS)
-	$(CC) $(CFLAGS) -o $(NAME) $(OBJS) -lreadline
+SRC = $(wildcard $(SRC_DIR)/*.c)
+OBJ = $(SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+
+CC = gcc
+CFLAGS =  -I$(INC_DIR)
+LDFLAGS = -lreadline
+
+DEPS = $(OBJ:.o=.d)
+
+all: $(NAME)
+
+$(NAME): $(OBJ)
+	$(CC) $(CFLAGS) $(OBJ) -o $@ $(LDFLAGS)
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
 
 clean:
-	rm -f $(OBJS)
+	rm -rf $(OBJ_DIR)
 
 fclean: clean
 	rm -f $(NAME)
 
-re: fclean $(NAME)
+re: fclean all
+
+-include $(DEPS)
+
+.PHONY: all clean fclean re
